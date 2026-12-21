@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Kids Learning — Play, Learn &amp; Shine!</title>
+  <meta name="description" content="E-Kids Learning is an animated, game-style learning platform for kids featuring cute K-pop-inspired mini cartoon characters, math playgrounds, 10 interactive learning quests, timed GK quizzes, mini-games, and progress trophies." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Animated Pastel Sky & Floating Sparkles Background -->
+  <div class="world-bg" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <span class="floater f1">✦</span>
+    <span class="floater f2">♪</span>
+    <span class="floater f3">★</span>
+    <span class="floater f4">♡</span>
+    <span class="floater f5">♫</span>
+    <span class="floater f6">✦</span>
+    <span class="floater f7">☆</span>
+    <span class="floater f8">♪</span>
+  </div>
+
+  <!-- Full-Screen Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notifications (XP & Trophy Unlocks) -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Persistent Player HUD Header (shown once Student ID is created) -->
+  <header id="app-header" class="app-header hidden">
+    <div class="header-inner">
+      <div class="brand-mini" id="brand-home" title="Go to Welcome Stage">
+        <span class="brand-star">★</span>
+        <span class="brand-name">E-Kids Learning</span>
+      </div>
+
+      <div class="player-pill" id="hud-player-pill">
+        <div class="hud-avatar-wrap">
+          <img id="hud-avatar" src="assets/rina.png" alt="Selected buddy" class="hud-avatar anim-bob" />
+        </div>
+        <div class="hud-meta">
+          <div class="hud-name-row">
+            <strong id="hud-name">Student</strong>
+            <span class="hud-class" id="hud-class">Class 1</span>
+          </div>
+          <div class="hud-id" id="hud-id">EKD-1AA-0000</div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-chip xp-chip" title="Level & Experience Points">
+          <span class="lv-badge">Lv <span id="hud-level">1</span></span>
+          <span><strong id="hud-xp">0</strong> XP</span>
+        </div>
+        <div class="stat-chip star-chip" title="Stars Collected">
+          <span>⭐ <strong id="hud-stars">0</strong></span>
+        </div>
+        <div class="stat-chip streak-chip" title="Current Correct Streak">
+          <span>🔥 <strong id="hud-streak">0</strong></span>
+        </div>
+        <button class="icon-btn" id="btn-sound" title="Toggle Sound Effects" aria-label="Toggle Sound">🔊</button>
+        <button class="icon-btn" id="btn-switch-char" title="Change Mini Character" aria-label="Change Character">💖</button>
+        <button class="icon-btn" id="btn-new-player" title="Start New Player" aria-label="Reset Player">↺</button>
+      </div>
+    </div>
+
+    <!-- Clean Navigation Bar -->
+    <nav class="app-nav" aria-label="Main sections">
+      <button class="nav-btn" data-screen="dashboard"><span>🧮</span> Dashboard</button>
+      <button class="nav-btn" data-screen="welcome"><span>🎀</span> Welcome</button>
+      <button class="nav-btn" data-screen="problems"><span>🗺️</span> 10 Quests</button>
+      <button class="nav-btn" data-screen="gk"><span>🧠</span> GK Quiz</button>
+      <button class="nav-btn" data-screen="games"><span>🎮</span> Arcade</button>
+      <button class="nav-btn" data-screen="progress"><span>🏆</span> Progress</button>
+    </nav>
+  </header>
+
+  <!-- Main Screen Container -->
+  <main class="app-main">
+
+    <!-- ==================== SCREEN 1: REGISTRATION & ID CREATION ==================== -->
+    <section id="screen-register" class="screen active">
+      <div class="reg-hero">
+        <div class="reg-left">
+          <div class="logo-lockup">
+            <span class="logo-badge">★</span>
+            <div>
+              <h1 class="main-title">E-Kids Learning</h1>
+              <p class="subtitle">Play games, pick your animated pop-star buddy &amp; level up every day!</p>
+            </div>
+          </div>
+
+          <div class="showcase-stage">
+            <div class="stage-spotlight"></div>
+            <img src="assets/rina.png" alt="Rina animated cartoon buddy" class="showcase-char sc-left anim-dance" />
+            <img src="assets/rosie.png" alt="Rosie animated cartoon buddy" class="showcase-char sc-mid anim-bob" />
+            <img src="assets/lia.png" alt="Lia animated cartoon buddy" class="showcase-char sc-right anim-dance-alt" />
+            <div class="stage-floor"></div>
+          </div>
+
+          <div class="journey-pills">
+            <span>🪪 1. Player ID</span>
+            <span>💖 2. Mini Buddy</span>
+            <span>🧮 3. Math &amp; Welcome</span>
+            <span>🗺️ 4. 10 Quests</span>
+            <span>🎮 5. Quiz &amp; Games</span>
+          </div>
+        </div>
+
+        <div class="reg-card card-pop">
+          <div id="reg-form-view">
+            <h2>Join the Adventure! 🎉</h2>
+            <p class="muted">Create your own student account to generate a unique E-Kids Player ID.</p>
+
+            <form id="register-form" autocomplete="off">
+              <div class="form-group">
+                <label for="input-name">Your Name</label>
+                <input type="text" id="input-name" placeholder="e.g., Ananya, Aarav, Maya..." maxlength="28" required />
+              </div>
+
+              <div class="form-group">
+                <label for="input-class">Your Class</label>
+                <select id="input-class" required>
+                  <option value="">-- Choose your class --</option>
+                  <option value="1">Class 1</option>
+                  <option value="2">Class 2</option>
+                  <option value="3">Class 3</option>
+                  <option value="4">Class 4</option>
+                  <option value="5">Class 5</option>
+                  <option value="6">Class 6</option>
+                  <option value="7">Class 7</option>
+                  <option value="8">Class 8</option>
+                  <option value="9">Class 9</option>
+                  <option value="10">Class 10</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="input-track">Project Track</label>
+                <select id="input-track"></select>
+              </div>
+
+              <div id="reg-error" class="form-error hidden"></div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-create-id">
+                Create My Player ID ✨
+              </button>
+            </form>
+
+            <div id="resume-box" class="resume-box hidden">
+              <p>Welcome back, <strong id="resume-name"></strong>!</p>
+              <button class="btn btn-secondary btn-block" id="btn-resume">Continue My Adventure →</button>
+            </div>
+          </div>
+
+          <!-- Animated Ticket Reveal after Signup -->
+          <div id="id-ticket-view" class="hidden">
+            <div class="ticket-wrap">
+              <div class="ticket-top">
+                <span class="ticket-brand">★ E-KIDS STAR PASS ★</span>
+                <span class="ticket-badge">OFFICIAL ID</span>
+              </div>
+              <div class="ticket-body">
+                <div class="ticket-id" id="ticket-id-val">EKD-5AN-4821</div>
+                <div class="ticket-info">
+                  <div><small>PLAYER NAME</small><strong id="ticket-name-val">Ananya</strong></div>
+                  <div><small>CLASS</small><strong id="ticket-class-val">Class 5</strong></div>
+                </div>
+                <div class="ticket-track" id="ticket-track-val">Better learning at school</div>
+              </div>
+            </div>
+            <p class="ticket-msg">Awesome! Your unique ID is saved right here! Next, pick your animated pop-star buddy! 💖</p>
+            <button class="btn btn-primary btn-lg btn-block" id="btn-go-character">
+              Choose My Mini Character →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: CHARACTER SELECTION ==================== -->
+    <section id="screen-character" class="screen">
+      <div class="section-head center">
+        <h2>Pick Your Animated Mini Buddy! 💖</h2>
+        <p class="muted">Choose a cute cartoon friend from our K-pop-inspired squads to cheer you on while you play &amp; learn!</p>
+      </div>
+
+      <div class="squad-tabs">
+        <button class="squad-tab active" data-squad="all">All Stars (6)</button>
+        <button class="squad-tab" data-squad="pinkpop">💗 Pink Pop Squad (Girls)</button>
+        <button class="squad-tab" data-squad="starbeat">💜 Star Beat Squad (Boys)</button>
+      </div>
+
+      <div id="character-grid" class="character-grid"></div>
+
+      <div class="char-preview-bar card-pop">
+        <div class="preview-left">
+          <img id="preview-char-img" src="assets/rina.png" alt="Preview character" class="preview-char anim-bob" />
+          <div class="speech-bubble" id="preview-bubble">Hi superstar! Tap a character card to hear us say hello! 🎤</div>
+        </div>
+        <button class="btn btn-primary btn-lg" id="btn-confirm-char">
+          Start My Dashboard! 🚀
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: STUDENT DASHBOARD ==================== -->
+    <section id="screen-dashboard" class="screen">
+      <div class="dash-profile card-pop">
+        <div class="dash-char-box">
+          <img id="dash-char-img" src="assets/rina.png" alt="Your buddy" class="dash-char anim-bob" />
+          <button class="btn-cheer-mini" id="btn-dash-cheer" title="Tap for a cheer!">Tap me! ✨</button>
+        </div>
+        <div class="dash-info">
+          <div class="dash-badges">
+            <span class="pill accent-pill" id="dash-id-pill">ID: EKD-0000</span>
+            <span class="pill" id="dash-class-pill">Class 5</span>
+            <span class="pill" id="dash-track-pill">Better learning at school</span>
+          </div>
+          <h2>Hi, <span id="dash-name">Superstar</span>! 🌟</h2>
+          <p class="dash-buddy-line" id="dash-buddy-line"></p>
+          <div class="xp-meter">
+            <div class="xp-meter-top">
+              <span>Level <strong id="dash-level">1</strong> Progress</span>
+              <span><strong id="dash-xp-cur">0</strong> / 100 XP</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="dash-xp-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="dash-cta-col">
+          <button class="btn btn-primary" data-goto="welcome">🎀 Welcome Stage</button>
+          <button class="btn btn-secondary" data-goto="problems">🗺️ 10 Quests</button>
+        </div>
+      </div>
+
+      <div class="section-head split">
+        <div>
+          <h3>🧮 Basic Math Operations Playground</h3>
+          <p class="muted">Pick any operation below to play an animated 5-question star round!</p>
+        </div>
+        <div class="diff-switch" id="math-diff-switch">
+          <button class="diff-btn active" data-diff="easy">Easy</button>
+          <button class="diff-btn" data-diff="medium">Medium</button>
+          <button class="diff-btn" data-diff="hard">Hard</button>
+        </div>
+      </div>
+
+      <div class="math-grid">
+        <button class="math-card op-add" data-op="add">
+          <span class="op-symbol">+</span>
+          <h4>Addition</h4>
+          <p>Candy Star Add</p>
+          <span class="op-status" id="status-add">Play Now →</span>
+        </button>
+        <button class="math-card op-sub" data-op="sub">
+          <span class="op-symbol">−</span>
+          <h4>Subtraction</h4>
+          <p>Pop Balloon Sub</p>
+          <span class="op-status" id="status-sub">Play Now →</span>
+        </button>
+        <button class="math-card op-mul" data-op="mul">
+          <span class="op-symbol">×</span>
+          <h4>Multiplication</h4>
+          <p>Star Combo Multiply</p>
+          <span class="op-status" id="status-mul">Play Now →</span>
+        </button>
+        <button class="math-card op-div" data-op="div">
+          <span class="op-symbol">÷</span>
+          <h4>Division</h4>
+          <p>Share Fair Divide</p>
+          <span class="op-status" id="status-div">Play Now →</span>
+        </button>
+      </div>
+
+      <!-- Inline Math Game Arena (opens when user taps an operation) -->
+      <div id="math-arena-wrap" class="arena-card card-pop hidden">
+        <div id="math-arena"></div>
+      </div>
+
+      <div class="quick-hub-grid">
+        <button class="hub-tile tile-pink" data-goto="problems">
+          <span class="hub-ico">🗺️</span>
+          <div><strong>10 Learning Quests</strong><small><span id="hub-quests-done">0</span>/10 solved</small></div>
+        </button>
+        <button class="hub-tile tile-blue" data-goto="gk">
+          <span class="hub-ico">🧠</span>
+          <div><strong>GK Quiz Stage</strong><small>Timed fun game show</small></div>
+        </button>
+        <button class="hub-tile tile-gold" data-goto="games">
+          <span class="hub-ico">🎮</span>
+          <div><strong>Arcade Mini-Games</strong><small>4 brain &amp; speed games</small></div>
+        </button>
+        <button class="hub-tile tile-mint" data-goto="progress">
+          <span class="hub-ico">🏆</span>
+          <div><strong>Trophies &amp; Stats</strong><small><span id="hub-badges-done">0</span> badges unlocked</small></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: WELCOME PAGE ==================== -->
+    <section id="screen-welcome" class="screen">
+      <div class="welcome-stage card-pop">
+        <div class="welcome-confetti-bg" aria-hidden="true">
+          <span>★</span><span>♪</span><span>✦</span><span>♡</span><span>☆</span><span>♫</span>
+        </div>
+        <div class="welcome-art">
+          <div class="welcome-halo"></div>
+          <img id="welcome-char-img" src="assets/rina.png" alt="Your welcome character" class="welcome-char anim-dance" />
+          <div class="welcome-bubble" id="welcome-bubble">Let's shine bright today! ✨</div>
+        </div>
+        <div class="welcome-copy">
+          <p class="welcome-greeting" id="welcome-greeting">Hey Superstar! • ID: EKD-0000</p>
+          <h2 class="welcome-heading">Welcome to E-Kids Learning!</h2>
+          <p class="welcome-message" id="welcome-message">
+            Every big genius starts with one playful step! Here, learning feels like your favourite game — solve fun challenges, battle the quiz clock, collect sparkling stars, and discover awesome new skills with your pop-star buddy cheering beside you. You've got this! 🚀💖
+          </p>
+          <div class="welcome-actions">
+            <button class="btn btn-primary btn-lg" data-goto="problems">Explore 10 Learning Quests 🗺️</button>
+            <button class="btn btn-secondary btn-lg" data-goto="gk">Play GK Quiz 🧠</button>
+            <button class="btn btn-mint btn-lg" data-goto="games">Open Arcade 🎮</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-strip card-pop">
+        <h4>Your Adventure Roadmap</h4>
+        <div class="roadmap-grid">
+          <button class="road-step done" data-goto="register"><span>1</span> Student ID</button>
+          <button class="road-step done" data-goto="character"><span>2</span> Mini Buddy</button>
+          <button class="road-step done" data-goto="dashboard"><span>3</span> Math Dashboard</button>
+          <button class="road-step current" data-goto="welcome"><span>4</span> Welcome</button>
+          <button class="road-step" data-goto="problems"><span>5</span> 10 Quests</button>
+          <button class="road-step" data-goto="gk"><span>6</span> GK Quiz</button>
+          <button class="road-step" data-goto="games"><span>7</span> Arcade</button>
+          <button class="road-step" data-goto="progress"><span>8</span> Progress</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: 10 MAJOR STUDENT PROBLEMS ==================== -->
+    <section id="screen-problems" class="screen">
+      <div class="section-head split">
+        <div>
+          <h2>🗺️ 10 Major Student Learning Quests</h2>
+          <p class="muted">Tap any challenge you've ever felt! Each quest opens its own fun solution &amp; interactive mini-activity.</p>
+        </div>
+        <span class="pill accent-pill"><strong id="problems-done-count">0</strong> / 10 Completed</span>
+      </div>
+      <div id="problems-grid" class="problems-grid"></div>
+    </section>
+
+    <!-- ==================== SCREEN 6: PROBLEM DETAIL & ACTIVITY ==================== -->
+    <section id="screen-problem-detail" class="screen">
+      <button class="btn btn-secondary btn-sm back-link" data-goto="problems">← Back to All 10 Quests</button>
+      <div id="problem-detail-content" class="card-pop detail-card"></div>
+    </section>
+
+    <!-- ==================== SCREEN 7: GENERAL KNOWLEDGE QUIZ STAGE ==================== -->
+    <section id="screen-gk" class="screen">
+      <div class="section-head center">
+        <h2>🧠 General Knowledge Quiz Stage</h2>
+        <p class="muted">Beat the countdown timer, earn speed bonuses, and learn cool fun facts!</p>
+      </div>
+
+      <div id="gk-lobby" class="card-pop gk-lobby">
+        <div class="gk-lobby-mascot">
+          <img id="gk-char-img" src="assets/rina.png" alt="Quiz host buddy" class="lobby-char anim-bob" />
+          <div class="speech-bubble">Pick your level and step up to the spotlight! 🎤</div>
+        </div>
+        <div class="gk-controls">
+          <div>
+            <label>Choose Difficulty</label>
+            <div class="choice-row" id="gk-diff-row">
+              <button class="choice-pill active" data-diff="easy">🌱 Easy (20s)</button>
+              <button class="choice-pill" data-diff="medium">⭐ Medium (15s)</button>
+              <button class="choice-pill" data-diff="hard">🔥 Hard (12s)</button>
+            </div>
+          </div>
+          <div>
+            <label>Choose Category</label>
+            <div class="choice-row" id="gk-cat-row">
+              <button class="choice-pill active" data-cat="All">🎲 Mixed</button>
+              <button class="choice-pill" data-cat="Science & Space">🚀 Science &amp; Space</button>
+              <button class="choice-pill" data-cat="World & India">🌍 World &amp; India</button>
+              <button class="choice-pill" data-cat="Fun Facts">✨ Fun Facts</button>
+              <button class="choice-pill" data-cat="Tech & Digital">💻 Tech &amp; Digital</button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-lg" id="btn-start-gk">Start Quiz Show! 🎬</button>
+        </div>
+      </div>
+
+      <div id="gk-stage-wrap" class="card-pop arena-card hidden">
+        <div id="gk-arena"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 8: EDUCATIONAL GAMES ARCADE ==================== -->
+    <section id="screen-games" class="screen">
+      <div class="section-head center">
+        <h2>🎮 Interactive Games Arcade</h2>
+        <p class="muted">Level up your brain with speed math, memory cards, word scrambles &amp; pattern puzzles!</p>
+      </div>
+
+      <div id="arcade-menu" class="arcade-grid">
+        <div class="arcade-card ac-pink" data-game="speed">
+          <div class="ac-icon">⚡</div>
+          <h3>Math Speed Blitz</h3>
+          <p>40 seconds of rapid +, −, ×, ÷ combo fun!</p>
+          <span class="ac-best">Best: <strong id="best-speed">0</strong> pts</span>
+          <button class="btn btn-primary">Play Blitz!</button>
+        </div>
+        <div class="arcade-card ac-blue" data-game="memory">
+          <div class="ac-icon">🃏</div>
+          <h3>Memory Match Quest</h3>
+          <p>Flip cards to match math pairs &amp; space icons!</p>
+          <span class="ac-best">Best: <strong id="best-memory">—</strong> moves</span>
+          <button class="btn btn-primary">Play Match!</button>
+        </div>
+        <div class="arcade-card ac-gold" data-game="scramble">
+          <div class="ac-icon">🔤</div>
+          <h3>Word Scramble Pop</h3>
+          <p>Unscramble fun space, coding &amp; music words!</p>
+          <span class="ac-best">Best: <strong id="best-scramble">0</strong>/5</span>
+          <button class="btn btn-primary">Play Words!</button>
+        </div>
+        <div class="arcade-card ac-mint" data-game="pattern">
+          <div class="ac-icon">🧩</div>
+          <h3>Pattern &amp; Logic Rush</h3>
+          <p>Crack number &amp; emoji sequence brain teasers!</p>
+          <span class="ac-best">Best: <strong id="best-pattern">0</strong>/5</span>
+          <button class="btn btn-primary">Play Patterns!</button>
+        </div>
+      </div>
+
+      <div id="arcade-arena-wrap" class="card-pop arena-card hidden">
+        <div id="arcade-arena"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 9: PROGRESS & ACHIEVEMENTS ==================== -->
+    <section id="screen-progress" class="screen">
+      <div class="section-head split">
+        <div>
+          <h2>🏆 My Progress &amp; Trophy Room</h2>
+          <p class="muted">Celebrate every quiz, game, quest, and skill you've unlocked!</p>
+        </div>
+        <span class="pill accent-pill" id="prog-level-pill">Level 1 Star</span>
+      </div>
+
+      <div class="progress-hero card-pop">
+        <div class="ring-box">
+          <svg viewBox="0 0 120 120" class="progress-ring">
+            <circle cx="60" cy="60" r="50" class="ring-bg" />
+            <circle cx="60" cy="60" r="50" class="ring-fg" id="overall-ring" />
+          </svg>
+          <div class="ring-label">
+            <strong id="overall-pct">0%</strong>
+            <small>Overall</small>
+          </div>
+        </div>
+        <div class="stats-summary-grid">
+          <div class="kpi-card"><span>🧠</span><strong id="stat-quizzes">0</strong><label>Quizzes Attempted</label></div>
+          <div class="kpi-card"><span>✅</span><strong id="stat-correct">0</strong><label>Correct Answers</label></div>
+          <div class="kpi-card"><span>💭</span><strong id="stat-wrong">0</strong><label>Learning Tries</label></div>
+          <div class="kpi-card"><span>✨</span><strong id="stat-xp">0</strong><label>Total Points (XP)</label></div>
+          <div class="kpi-card"><span>🗺️</span><strong id="stat-quests">0/10</strong><label>Quests Completed</label></div>
+          <div class="kpi-card"><span>🔥</span><strong id="stat-streak">0</strong><label>Best Streak</label></div>
+        </div>
+      </div>
+
+      <div class="progress-two-col">
+        <div class="card-pop">
+          <h3>📊 Accuracy Meter</h3>
+          <div class="accuracy-bars">
+            <div class="bar-row">
+              <span>Correct</span>
+              <div class="progress-track"><div class="progress-fill mint" id="acc-bar-ok" style="width:0%"></div></div>
+              <strong id="acc-pct-ok">0%</strong>
+            </div>
+            <div class="bar-row">
+              <span>Math Ops</span>
+              <div class="progress-track"><div class="progress-fill blue" id="acc-bar-math" style="width:0%"></div></div>
+              <strong id="acc-pct-math">0/4</strong>
+            </div>
+            <div class="bar-row">
+              <span>10 Quests</span>
+              <div class="progress-track"><div class="progress-fill pink" id="acc-bar-quest" style="width:0%"></div></div>
+              <strong id="acc-pct-quest">0/10</strong>
+            </div>
+          </div>
+
+          <h3 style="margin-top:20px">🌟 Skills Learned</h3>
+          <div id="skills-list" class="mini-tags big"></div>
+
+          <div id="goal-banner" class="goal-banner hidden">
+            <strong>🎯 My Saved Goal:</strong> <span id="goal-banner-text"></span>
+          </div>
+        </div>
+
+        <div class="card-pop">
+          <h3>📜 Recent Activity Log</h3>
+          <ul id="activity-log" class="activity-log"></ul>
+        </div>
+      </div>
+
+      <div class="card-pop" style="margin-top:20px">
+        <h3>🏅 Trophy Stickers (<span id="badge-count-txt">0</span> / 11)</h3>
+        <div id="badges-grid" class="badges-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Animated Companion Buddy (visible after signup!) -->
+  <div id="floating-buddy" class="floating-buddy hidden">
+    <div id="buddy-say" class="buddy-say hidden"></div>
+    <button id="buddy-btn" class="buddy-btn" title="Tap your pop-star buddy for a cheer!" aria-label="Cheer buddy">
+      <img id="buddy-img" src="assets/rina.png" alt="Companion buddy" class="anim-bob" />
+    </button>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>★ <strong>E-Kids Learning</strong> — Learn, Play &amp; Shine! • Offline-ready HTML, CSS &amp; JS Project ★</p>
+  </footer>
+
+  <!-- Scripts (ordered cleanly, no server/module required — works via double-click file:// too!) -->
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/activities.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
